@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>居家长护协助申请系统 - 护理员首页</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        
+        :root {
+            --primary-color: #2f80ed;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --danger-color: #ff4d4f;
+            --text-color: #333;
+            --text-secondary: #666;
+            --text-tertiary: #999;
+            --border-color: #ddd;
+            --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --bg-color: #f5f7fa;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            font-size: 14px;
+            color: var(--text-color);
+            padding-bottom: 60px;
+        }
+        
+        /* 顶部状态栏 */
+        .status-bar {
+            height: 20px;
+            background-color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            font-size: 12px;
+            color: #000;
+        }
+        
+        .status-left {
+            font-weight: 600;
+        }
+        
+        .status-right {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        
+        .status-icon {
+            width: 16px;
+            height: 16px;
+            background-color: #000;
+            border-radius: 2px;
+        }
+        
+        /* 顶部导航栏 */
+        .nav-bar {
+            height: 44px;
+            line-height: 44px;
+            background-color: var(--primary-color);
+            color: #fff;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        /* 内容容器 */
+        .content {
+            padding: 0;
+        }
+        
+        /* 欢迎区域 */
+        .welcome-card {
+            background-color: #fff;
+            padding: 20px 15px;
+            margin-bottom: 15px;
+        }
+        
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .welcome-text {
+            flex: 1;
+        }
+        
+        .welcome-greeting {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+        
+        .welcome-task {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .service-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #87ceeb;
+            color: #fff;
+            border: none;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(135, 206, 235, 0.3);
+        }
+        
+        /* 功能卡片网格 */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 0 15px;
+            margin-bottom: 20px;
+        }
+        
+        .feature-card {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .feature-card:active {
+            transform: scale(0.98);
+        }
+        
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 500;
+            color: #fff;
+        }
+        
+        .feature-icon.blue {
+            background-color: #87ceeb;
+        }
+        
+        .feature-icon.green {
+            background-color: #90ee90;
+        }
+        
+        .feature-icon.orange {
+            background-color: #ffa500;
+        }
+        
+        .feature-icon.purple {
+            background-color: #9370db;
+        }
+        
+        .feature-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-color);
+            margin-bottom: 6px;
+        }
+        
+        .feature-subtitle {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+        
+        /* 今日待服务区域 */
+        .pending-section {
+            padding: 0 15px;
+            margin-bottom: 20px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+        
+        .view-all-link {
+            font-size: 14px;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .pending-list {
+            background-color: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .pending-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .pending-item:last-child {
+            border-bottom: none;
+        }
+        
+        .pending-item:active {
+            background-color: #f5f5f5;
+        }
+        
+        .pending-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--danger-color);
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .pending-content {
+            flex: 1;
+        }
+        
+        .pending-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+        
+        .pending-info {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .pending-time {
+            margin-right: 8px;
+        }
+        
+        .pending-status {
+            color: var(--primary-color);
+        }
+        
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #fff;
+            border-top: 1px solid #e8e8e8;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 999;
+        }
+        
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--text-tertiary);
+            font-size: 11px;
+            padding: 4px 2px;
+            transition: color 0.2s;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-item:active {
+            opacity: 0.7;
+        }
+        
+        .nav-icon {
+            width: 22px;
+            height: 22px;
+            margin-bottom: 2px;
+            background-color: currentColor;
+            mask-size: contain;
+            mask-repeat: no-repeat;
+            mask-position: center;
+        }
+        
+        .nav-icon.home {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/%3E%3C/svg%3E");
+        }
+        
+        .nav-icon.schedule {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z'/%3E%3C/svg%3E");
+        }
+        
+        .nav-icon.service {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/%3E%3C/svg%3E");
+        }
+        
+        .nav-icon.record {
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部状态栏 -->
+    <div class="status-bar">
+        <div class="status-left">9:41</div>
+        <div class="status-right">
+            <div class="status-icon"></div>
+            <div class="status-icon"></div>
+            <div class="status-icon"></div>
+        </div>
+    </div>
+    
+    <!-- 顶部导航栏 -->
+    <div class="nav-bar">
+        居家长护协助申请系统
+    </div>
+    
+    <!-- 内容区域 -->
+    <div class="content">
+        <!-- 欢迎区域 -->
+        <div class="welcome-card">
+            <div class="welcome-header">
+                <div class="welcome-text">
+                    <div class="welcome-greeting">你好, 护理员001</div>
+                    <div class="welcome-task">今日待服务任务: 6个</div>
+                </div>
+                <button class="service-btn" onclick="handleService()">服</button>
+            </div>
+        </div>
+        
+        <!-- 功能卡片网格 -->
+        <div class="feature-grid">
+            <div class="feature-card" onclick="navigateTo('排单.html')">
+                <div class="feature-icon blue">排</div>
+                <div class="feature-title">我的排单</div>
+                <div class="feature-subtitle">查看和管理服务排单</div>
+            </div>
+            
+            <div class="feature-card" onclick="navigateTo('服务对象详情.html')">
+                <div class="feature-icon green">详</div>
+                <div class="feature-title">服务对象</div>
+                <div class="feature-subtitle">查看服务对象详情</div>
+            </div>
+            
+        </div>
+        
+        <!-- 今日待服务 -->
+        <div class="pending-section">
+            <div class="section-header">
+                <div class="section-title">今日待服务</div>
+                <a href="排单.html" class="view-all-link">查看全部</a>
+            </div>
+            
+            <div class="pending-list">
+                <div class="pending-item" onclick="viewDetail('张三')">
+                    <div class="pending-dot"></div>
+                    <div class="pending-content">
+                        <div class="pending-name">张三 - 幸福社区</div>
+                        <div class="pending-info">
+                            <span class="pending-time">上午9:00-11:00</span>
+                            <span class="pending-status">| 待服务</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pending-item" onclick="viewDetail('李四')">
+                    <div class="pending-dot"></div>
+                    <div class="pending-content">
+                        <div class="pending-name">李四 - 平安村镇</div>
+                        <div class="pending-info">
+                            <span class="pending-time">下午2:00-4:00</span>
+                            <span class="pending-status">| 待服务</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pending-item" onclick="viewDetail('王五')">
+                    <div class="pending-dot"></div>
+                    <div class="pending-content">
+                        <div class="pending-name">王五 - 和谐小区</div>
+                        <div class="pending-info">
+                            <span class="pending-time">下午4:30-6:30</span>
+                            <span class="pending-status">| 待服务</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item active">
+            <div class="nav-icon home"></div>
+            <span>首页</span>
+        </a>
+        <a href="排单.html" class="nav-item">
+            <div class="nav-icon schedule"></div>
+            <span>排单</span>
+        </a>
+        <a href="服务对象详情.html" class="nav-item">
+            <div class="nav-icon service"></div>
+            <span>服务</span>
+        </a>
+    </div>
+    
+    <script>
+        // 导航功能
+        function navigateTo(url) {
+            if (url.includes('.html')) {
+                window.location.href = url;
+            } else {
+                alert(url + ' 功能开发中');
+            }
+        }
+        
+        // 根据当前页面高亮对应的导航项
+        (function() {
+            const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            navItems.forEach(item => {
+                const href = item.getAttribute('href');
+                if (href && (href === currentPage || (currentPage === 'index.html' && href === 'index.html'))) {
+                    item.classList.add('active');
+                } else if (href && currentPage.includes(href.replace('.html', ''))) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        })();
+        
+        // 服务按钮点击
+        function handleService() {
+            window.location.href = '排单.html';
+        }
+        
+        // 查看详情
+        function viewDetail(name) {
+            window.location.href = '服务对象详情.html';
+        }
+    </script>
+</body>
+</html>
+

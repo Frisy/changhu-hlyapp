@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>居家长护评估系统 - 我的服务对象</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        
+        :root {
+            --primary-color: #2f80ed;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --danger-color: #ff4d4f;
+            --text-color: #333;
+            --text-secondary: #666;
+            --text-tertiary: #999;
+            --border-color: #ddd;
+            --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --bg-color: #f5f7fa;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            font-size: 14px;
+            color: var(--text-color);
+        }
+        
+        /* 顶部导航栏 */
+        .nav-bar {
+            height: 44px;
+            line-height: 44px;
+            background-color: var(--primary-color);
+            color: #fff;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 999;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+        }
+        
+        .nav-back {
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .nav-right {
+            font-size: 14px;
+            color: #fff;
+            cursor: pointer;
+        }
+        
+        /* 内容容器 */
+        .content {
+            padding: 54px 15px 15px;
+        }
+        
+        /* 筛选区域 */
+        .filter-bar {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .filter-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-right: 5px;
+        }
+        
+        .filter-select {
+            flex: 1;
+            height: 34px;
+            padding: 0 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 13px;
+            background-color: #fff;
+        }
+        
+        /* 服务对象列表 */
+        .object-list {
+            background-color: #fff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .list-header {
+            display: flex;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 12px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+        
+        .list-item {
+            display: flex;
+            padding: 12px;
+            border-bottom: 1px solid #f5f5f5;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+        
+        .list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .list-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        /* 列表列宽设置 */
+        
+        .col-level {
+            width: 20%;
+            flex-shrink: 0;
+            text-align: center;
+        }
+        
+        .col-status {
+            width: 20%;
+            flex-shrink: 0;
+            text-align: center;
+        }
+        
+        .col-phone {
+            width: 25%;
+            flex-shrink: 0;
+            text-align: center;
+        }
+        
+        .col-action {
+            flex: 1;
+            display: flex;
+            gap: 5px;
+            justify-content: flex-end;
+        }
+        
+        /* 状态标签 */
+        .status-tag {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #fff;
+            display: inline-block;
+        }
+        
+        .status-normal {
+            background-color: var(--success-color);
+        }
+        
+        .status-paused {
+            background-color: var(--warning-color);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .detail-btn {
+            background-color: #e8f4ff;
+            color: var(--primary-color);
+        }
+        
+        .navigate-btn {
+            background-color: #e6f7ff;
+            color: var(--primary-color);
+        }
+        
+        /* 操作弹窗 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+        }
+        
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            padding: 15px;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .modal-close {
+            font-size: 20px;
+            color: var(--text-tertiary);
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 15px;
+        }
+        
+        .modal-footer {
+            padding: 12px 15px;
+            border-top: 1px solid #f5f5f5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .btn-cancel {
+            background-color: #f5f5f5;
+            color: var(--text-secondary);
+        }
+        
+        .btn-confirm {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: #fff;
+        }
+        
+        /* 表单样式 */
+        .form-item {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            display: block;
+        }
+        
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        
+        .form-textarea {
+            min-height: 80px;
+            resize: none;
+        }
+        
+        /* 操作按钮组 */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            background-color: #fff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+        }
+        
+        .pause-btn {
+            background-color: #fff7e6;
+            color: var(--warning-color);
+            border: 1px solid #ffe58f;
+        }
+        
+        .resume-btn {
+            background-color: #f0fff4;
+            color: var(--success-color);
+            border: 1px solid #b7eb8f;
+        }
+        
+        .death-btn {
+            background-color: #fff1f0;
+            color: var(--danger-color);
+            border: 1px solid #ffccc7;
+        }
+        
+        .transfer-btn {
+            background-color: #e8f4ff;
+            color: var(--primary-color);
+            border: 1px solid #91d5ff;
+        }
+        
+        .navigate-btn {
+            background-color: #e6f7ff;
+            color: var(--primary-color);
+            border: 1px solid #91d5ff;
+        }
+        
+        /* 服务对象详情弹窗 */
+        .detail-info {
+            margin-bottom: 15px;
+        }
+        
+        .info-item {
+            display: flex;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .info-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .info-label {
+            width: 80px;
+            flex-shrink: 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .info-value {
+            flex: 1;
+            font-size: 13px;
+            color: var(--text-color);
+        }
+        
+        /* 提示框 */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* 加载提示 */
+        .loading {
+            padding: 20px;
+            text-align: center;
+            color: var(--text-tertiary);
+            font-size: 13px;
+        }
+        
+        /* 空数据提示 */
+        .empty-data {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-tertiary);
+            font-size: 13px;
+        }
+        
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            color: #ddd;
+        }
+        
+        /* 服务不足的突出显示样式 */
+        .list-item.service-insufficient {
+            background-color: #fff7e6;
+            border-left: 4px solid var(--warning-color);
+            border-radius: 4px;
+            animation: insufficientBlink 2s infinite;
+        }
+        
+        @keyframes insufficientBlink {
+            0%, 100% { 
+                background-color: #fff7e6;
+                box-shadow: 0 0 0 0 rgba(250, 173, 20, 0.4);
+            }
+            50% { 
+                background-color: #fffbe6;
+                box-shadow: 0 0 0 4px rgba(250, 173, 20, 0);
+            }
+        }
+        
+        .service-insufficient-badge {
+            display: inline-block;
+            background-color: var(--warning-color);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-left: 6px;
+            white-space: nowrap;
+            animation: badgePulse 1.5s infinite;
+        }
+        
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* 调整列宽以适应徽章 */
+        .col-name {
+            width: 20%;
+            flex-shrink: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="nav-bar">
+        <div class="nav-back" onclick="goBack()">←</div>
+        <div>我的服务对象</div>
+        <div class="nav-right"></div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content">
+        <!-- 筛选区域 -->
+        <div class="filter-bar">
+            <span class="filter-label">状态：</span>
+            <select class="filter-select" id="statusFilter" onchange="filterObjects()">
+                <option value="all">全部</option>
+                <option value="normal">正常服务</option>
+                <option value="paused">暂停服务</option>
+            </select>
+        </div>
+        
+        <!-- 服务对象列表 -->
+        <div class="object-list">
+            <div class="list-header">
+                <div class="col-name">姓名</div>
+                <div class="col-level">失能等级</div>
+                <div class="col-status">服务状态</div>
+                <div class="col-phone">电话</div>
+                <div class="col-action">操作</div>
+            </div>
+            <div id="objectListContainer">
+                <!-- 列表数据通过JS动态生成 -->
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 服务对象详情弹窗 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="detailModalTitle">服务对象详情</div>
+                <div class="modal-close" onclick="hideDetailModal()">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="detail-info">
+                    <div class="info-item">
+                        <div class="info-label">姓名</div>
+                        <div class="info-value" id="detailName">张三</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">年龄</div>
+                        <div class="info-value" id="detailAge">78岁</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">失能等级</div>
+                        <div class="info-value" id="detailLevel">重度失能（三级）</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">联系电话</div>
+                        <div class="info-value" id="detailPhone" style="display: flex; align-items: center; gap: 8px;">
+                            <span>138XXXX1234</span>
+                            <a href="tel:13800131234" style="color: var(--primary-color); text-decoration: none; font-size: 16px;">📞</a>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">服务地址</div>
+                        <div class="info-value" id="detailAddress" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>庐阳区XX街道XX社区XX号</span>
+                            <button onclick="openNavigationFromDetail()" style="padding: 4px 12px; background: var(--primary-color); color: #fff; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">导航</button>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">健康状况</div>
+                        <div class="info-value" id="detailHealth">高血压、糖尿病，需定期服药；左侧肢体活动不便</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">护理重点</div>
+                        <div class="info-value" id="detailFocus">日常起居照料、基础护理、康复训练、用药提醒</div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <div class="action-btn pause-btn" onclick="showPauseModal()">暂停服务</div>
+                    <div class="action-btn resume-btn" onclick="showResumeModal()">恢复服务</div>
+                </div>
+                <div class="action-buttons">
+                    <div class="action-btn death-btn" onclick="showDeathModal()">死亡通知</div>
+                    <div class="action-btn transfer-btn" onclick="showTransferModal()">转出流程</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 暂停服务弹窗 -->
+    <div class="modal" id="pauseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">暂停服务申请</div>
+                <div class="modal-close" onclick="hidePauseModal()">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label">暂停原因</label>
+                    <textarea class="form-textarea" id="pauseReason" placeholder="请输入暂停原因（如：住院治疗、家属暂不需要等）"></textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label">暂停开始日期</label>
+                    <input type="date" class="form-input" id="pauseStartDate">
+                </div>
+                <div class="form-item">
+                    <label class="form-label">预计恢复日期</label>
+                    <input type="date" class="form-input" id="pauseEndDate">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-cancel" onclick="hidePauseModal()">取消</button>
+                <button class="modal-btn btn-confirm" onclick="submitPause()">提交申请</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 恢复服务弹窗 -->
+    <div class="modal" id="resumeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">恢复服务申请</div>
+                <div class="modal-close" onclick="hideResumeModal()">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label">恢复原因</label>
+                    <textarea class="form-textarea" id="resumeReason" placeholder="请输入恢复原因（如：治疗结束、家属需要继续服务等）"></textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label">恢复日期</label>
+                    <input type="date" class="form-input" id="resumeDate">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-cancel" onclick="hideResumeModal()">取消</button>
+                <button class="modal-btn btn-confirm" onclick="submitResume()">提交申请</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 死亡通知弹窗 -->
+    <div class="modal" id="deathModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">死亡通知</div>
+                <div class="modal-close" onclick="hideDeathModal()">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label">死亡日期</label>
+                    <input type="date" class="form-input" id="deathDate">
+                </div>
+                <div class="form-item">
+                    <label class="form-label">备注信息</label>
+                    <textarea class="form-textarea" id="deathRemark" placeholder="请输入相关备注信息（如：家属联系方式变更等）"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-cancel" onclick="hideDeathModal()">取消</button>
+                <button class="modal-btn btn-danger" onclick="submitDeath()">确认提交</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 转出流程弹窗 -->
+    <div class="modal" id="transferModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">转出流程申请</div>
+                <div class="modal-close" onclick="hideTransferModal()">×</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <label class="form-label">转出原因</label>
+                    <textarea class="form-textarea" id="transferReason" placeholder="请输入转出原因（如：搬家、更换服务机构等）"></textarea>
+                </div>
+                <div class="form-item">
+                    <label class="form-label">接收机构</label>
+                    <input type="text" class="form-input" id="transferOrg" placeholder="请输入接收服务机构名称">
+                </div>
+                <div class="form-item">
+                    <label class="form-label">转出日期</label>
+                    <input type="date" class="form-input" id="transferDate">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn btn-cancel" onclick="hideTransferModal()">取消</button>
+                <button class="modal-btn btn-confirm" onclick="submitTransfer()">提交申请</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示框 -->
+    <div class="toast" id="toast">操作成功</div>
+
+    <script>
+        // 配置数据（从数据库sys_config_value表获取，id=8）
+        let minWeeklyServiceCount = 2; // 默认值：每周最少服务次数
+        
+        // 加载配置数据
+        function loadConfig() {
+            // 模拟从数据库加载配置数据
+            // 实际项目中应该通过API获取
+            const configData = [
+                { id: 1, conf_name: '医保结算工时单价', conf_value: 60 },
+                { id: 2, conf_name: '护理员结算工时单价', conf_value: 30 },
+                { id: 3, conf_name: '最短工时(分钟)', conf_value: 60 },
+                { id: 4, conf_name: '工时单位(分钟)', conf_value: 30 },
+                { id: 5, conf_name: '最长工时(分钟)', conf_value: 120 },
+                { id: 6, conf_name: '工单签入时间允许最大误差(分钟)', conf_value: 30 },
+                { id: 7, conf_name: '医保结算保留比例(%)', conf_value: 5 },
+                { id: 8, conf_name: '每周最少服务次数', conf_value: 2 }
+            ];
+            
+            const weeklyServiceConfig = configData.find(c => c.id === 8);
+            if (weeklyServiceConfig) {
+                minWeeklyServiceCount = weeklyServiceConfig.conf_value;
+            }
+        }
+        
+        // 获取本周的日期范围（周一到周日）
+        function getWeekRange() {
+            const today = new Date();
+            const dayOfWeek = today.getDay(); // 0=周日, 1=周一, ..., 6=周六
+            const startOfWeek = new Date(today);
+            // 计算本周一
+            if (dayOfWeek === 0) {
+                startOfWeek.setDate(today.getDate() - 6); // 如果是周日，本周一是6天前
+            } else {
+                startOfWeek.setDate(today.getDate() - dayOfWeek + 1); // 本周一
+            }
+            startOfWeek.setHours(0, 0, 0, 0);
+            
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(startOfWeek.getDate() + 6); // 本周日
+            endOfWeek.setHours(23, 59, 59, 999);
+            
+            return { start: startOfWeek, end: endOfWeek };
+        }
+        
+        // 格式化日期为 YYYY-MM-DD
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        // 计算服务对象本周的服务次数
+        function calculateWeeklyServiceCount(objectId) {
+            try {
+                // 从localStorage读取工单数据
+                const workordersJson = localStorage.getItem('caregiver_workorders');
+                if (!workordersJson) {
+                    return 0;
+                }
+                
+                const workorders = JSON.parse(workordersJson);
+                if (!Array.isArray(workorders)) {
+                    return 0;
+                }
+                
+                // 获取本周的日期范围
+                const weekRange = getWeekRange();
+                const weekStartStr = formatDate(weekRange.start);
+                const weekEndStr = formatDate(weekRange.end);
+                
+                // 统计本周内该服务对象的已完成工单数量
+                let serviceCount = 0;
+                workorders.forEach(wo => {
+                    // 检查工单是否属于该服务对象
+                    if (wo.objectId == objectId) {
+                        // 检查工单日期是否在本周范围内
+                        if (wo.date >= weekStartStr && wo.date <= weekEndStr) {
+                            // 只统计已完成的工单
+                            if (wo.status === 'completed' && wo.actualStart && wo.actualEnd) {
+                                serviceCount++;
+                            }
+                        }
+                    }
+                });
+                
+                return serviceCount;
+            } catch (error) {
+                console.error('计算服务次数时出错:', error);
+                return 0;
+            }
+        }
+        
+        // 模拟服务对象数据
+        const serviceObjects = [
+            { 
+                id: 1, 
+                name: '张三', 
+                level: '重度失能（三级）', 
+                status: 'normal', 
+                phone: '138XXXX1234',
+                age: 78,
+                address: '庐阳区XX街道XX社区XX号',
+                health: '高血压、糖尿病，需定期服药；左侧肢体活动不便',
+                focus: '日常起居照料、基础护理、康复训练、用药提醒'
+            },
+            { 
+                id: 2, 
+                name: '李四', 
+                level: '中度失能（二级）', 
+                status: 'normal', 
+                phone: '137XXXX9876',
+                age: 82,
+                address: '包河区XX街道XX社区XX号',
+                health: '脑梗后遗症，右侧肢体活动受限；记忆力减退',
+                focus: '康复训练、生活照料、基础护理、安全监护'
+            },
+            { 
+                id: 3, 
+                name: '王五', 
+                level: '轻度失能（一级）', 
+                status: 'paused', 
+                phone: '135XXXX6789',
+                age: 75,
+                address: '蜀山区XX街道XX社区XX号',
+                health: '骨折恢复期，行动不便；需辅助行走',
+                focus: '临时护理、康复指导、生活协助'
+            },
+            { 
+                id: 4, 
+                name: '赵六', 
+                level: '重度失能（三级）', 
+                status: 'normal', 
+                phone: '133XXXX2345',
+                age: 85,
+                address: '瑶海区XX街道XX社区XX号',
+                health: '阿尔茨海默症，需专人看护；生活完全不能自理',
+                focus: '24小时照料、基础护理、心理疏导、安全防护'
+            }
+        ];
+        
+        let currentObjects = [...serviceObjects];
+        let currentObjectId = null;
+        
+        // 页面加载时初始化
+        window.onload = function() {
+            // 加载配置数据
+            loadConfig();
+            
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('pauseStartDate').value = today;
+            document.getElementById('resumeDate').value = today;
+            document.getElementById('deathDate').value = today;
+            document.getElementById('transferDate').value = today;
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                renderObjectList();
+            }, 500);
+        };
+        
+        // 渲染服务对象列表
+        function renderObjectList() {
+            const container = document.getElementById('objectListContainer');
+            container.innerHTML = '';
+            
+            if (currentObjects.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-data">
+                        <div class="empty-icon">👤</div>
+                        <div>暂无服务对象</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            currentObjects.forEach(obj => {
+                const item = document.createElement('div');
+                
+                // 计算本周服务次数
+                const weeklyServiceCount = calculateWeeklyServiceCount(obj.id);
+                
+                // 检查是否服务不足（只对正常服务的对象进行检查）
+                const isServiceInsufficient = obj.status === 'normal' && weeklyServiceCount < minWeeklyServiceCount;
+                
+                // 添加服务不足的样式类
+                if (isServiceInsufficient) {
+                    item.className = 'list-item service-insufficient';
+                } else {
+                    item.className = 'list-item';
+                }
+                
+                let statusClass = obj.status === 'normal' ? 'status-normal' : 'status-paused';
+                let statusText = obj.status === 'normal' ? '正常服务' : '暂停服务';
+                
+                // 添加服务不足的徽章
+                const insufficientBadge = isServiceInsufficient 
+                    ? `<span class="service-insufficient-badge" title="本周服务${weeklyServiceCount}次，不足${minWeeklyServiceCount}次">服务不足</span>` 
+                    : '';
+                
+                item.innerHTML = `
+                    <div class="col-name">
+                        ${obj.name}
+                        ${insufficientBadge}
+                    </div>
+                    <div class="col-level">${obj.level}</div>
+                    <div class="col-status"><span class="status-tag ${statusClass}">${statusText}</span></div>
+                    <div class="col-phone" style="display: flex; align-items: center; gap: 4px;">
+                        <span>${obj.phone}</span>
+                        <a href="tel:${obj.phone.replace(/\s/g, '')}" style="color: var(--primary-color); text-decoration: none; font-size: 14px;">📞</a>
+                    </div>
+                    <div class="col-action">
+                        <button class="btn detail-btn" onclick="showObjectDetail(${obj.id})">详情</button>
+                        <button class="btn navigate-btn" onclick="openNavigation(${obj.id})">导航</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+        
+        // 筛选服务对象
+        function filterObjects() {
+            const status = document.getElementById('statusFilter').value;
+            
+            if (status === 'all') {
+                currentObjects = [...serviceObjects];
+            } else {
+                currentObjects = serviceObjects.filter(obj => obj.status === status);
+            }
+            
+            renderObjectList();
+        }
+        
+        // 显示对象详情
+        function showObjectDetail(id) {
+            currentObjectId = id;
+            const obj = serviceObjects.find(item => item.id === id);
+            
+            if (obj) {
+                // 设置详情信息
+                document.getElementById('detailModalTitle').textContent = `${obj.name} - 服务对象详情`;
+                document.getElementById('detailName').textContent = obj.name;
+                document.getElementById('detailAge').textContent = `${obj.age}岁`;
+                document.getElementById('detailLevel').textContent = obj.level;
+                document.getElementById('detailHealth').textContent = obj.health;
+                document.getElementById('detailFocus').textContent = obj.focus;
+                
+                // 更新地址显示，添加导航按钮
+                const addressElement = document.getElementById('detailAddress');
+                addressElement.innerHTML = `
+                    <span>${obj.address || '地址信息未填写'}</span>
+                    ${obj.address ? `<button onclick="openNavigationFromDetail()" style="padding: 4px 12px; background: var(--primary-color); color: #fff; border: none; border-radius: 4px; font-size: 12px; cursor: pointer;">导航</button>` : ''}
+                `;
+                
+                // 更新电话显示，添加拨打链接
+                const phoneElement = document.getElementById('detailPhone');
+                const phoneNumber = obj.phone.replace(/\s/g, '').replace(/X/g, '0');
+                phoneElement.innerHTML = `
+                    <span>${obj.phone}</span>
+                    <a href="tel:${phoneNumber}" style="color: var(--primary-color); text-decoration: none; font-size: 16px;">📞</a>
+                `;
+                
+                // 显示详情弹窗
+                document.getElementById('detailModal').classList.add('show');
+            }
+        }
+        
+        // 从详情弹窗打开导航
+        function openNavigationFromDetail() {
+            const obj = serviceObjects.find(item => item.id === currentObjectId);
+            if (obj && obj.address) {
+                openNavigation(currentObjectId);
+            } else {
+                showToast('地址信息不完整');
+            }
+        }
+        
+        // 隐藏详情弹窗
+        function hideDetailModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+        
+        // 打开导航
+        function openNavigation(id) {
+            const obj = serviceObjects.find(item => item.id === id);
+            if (!obj || !obj.address) {
+                showToast('地址信息不完整');
+                return;
+            }
+            
+            // 使用手机端地图导航
+            // 优先尝试使用高德地图
+            const amapUrl = `https://uri.amap.com/navigation?to=${encodeURIComponent(obj.address)}&mode=car&policy=1&src=mypage&coordinate=gaode&callnative=1`;
+            
+            // 尝试打开高德地图
+            const amapLink = document.createElement('a');
+            amapLink.href = amapUrl;
+            amapLink.target = '_blank';
+            amapLink.click();
+            
+            // 如果高德地图未安装，尝试使用百度地图
+            setTimeout(() => {
+                const baiduUrl = `https://api.map.baidu.com/direction?destination=${encodeURIComponent(obj.address)}&mode=driving&region=全国&output=html&src=webapp`;
+                window.open(baiduUrl, '_blank');
+            }, 500);
+            
+            showToast(`正在打开${obj.name}的地图导航...`);
+        }
+        
+        // 显示暂停服务弹窗
+        function showPauseModal() {
+            hideDetailModal();
+            document.getElementById('pauseModal').classList.add('show');
+        }
+        
+        // 隐藏暂停服务弹窗
+        function hidePauseModal() {
+            document.getElementById('pauseModal').classList.remove('show');
+        }
+        
+        // 提交暂停服务申请
+        function submitPause() {
+            const reason = document.getElementById('pauseReason').value.trim();
+            const startDate = document.getElementById('pauseStartDate').value;
+            
+            if (!reason) {
+                showToast('请输入暂停原因');
+                return;
+            }
+            
+            if (!startDate) {
+                showToast('请选择暂停开始日期');
+                return;
+            }
+            
+            // 更新对象状态
+            const objIndex = serviceObjects.findIndex(item => item.id === currentObjectId);
+            if (objIndex !== -1) {
+                serviceObjects[objIndex].status = 'paused';
+                currentObjects = [...serviceObjects];
+                renderObjectList();
+            }
+            
+            hidePauseModal();
+            showToast('暂停服务申请已提交，等待服务主管审批');
+        }
+        
+        // 显示恢复服务弹窗
+        function showResumeModal() {
+            hideDetailModal();
+            document.getElementById('resumeModal').classList.add('show');
+        }
+        
+        // 隐藏恢复服务弹窗
+        function hideResumeModal() {
+            document.getElementById('resumeModal').classList.remove('show');
+        }
+        
+        // 提交恢复服务申请
+        function submitResume() {
+            const reason = document.getElementById('resumeReason').value.trim();
+            const resumeDate = document.getElementById('resumeDate').value;
+            
+            if (!reason) {
+                showToast('请输入恢复原因');
+                return;
+            }
+            
+            if (!resumeDate) {
+                showToast('请选择恢复日期');
+                return;
+            }
+            
+            // 更新对象状态
+            const objIndex = serviceObjects.findIndex(item => item.id === currentObjectId);
+            if (objIndex !== -1) {
+                serviceObjects[objIndex].status = 'normal';
+                currentObjects = [...serviceObjects];
+                renderObjectList();
+            }
+            
+            hideResumeModal();
+            showToast('恢复服务申请已提交，等待服务主管审批');
+        }
+        
+        // 显示死亡通知弹窗
+        function showDeathModal() {
+            hideDetailModal();
+            document.getElementById('deathModal').classList.add('show');
+        }
+        
+        // 隐藏死亡通知弹窗
+        function hideDeathModal() {
+            document.getElementById('deathModal').classList.remove('show');
+        }
+        
+        // 提交死亡通知
+        function submitDeath() {
+            const deathDate = document.getElementById('deathDate').value;
+            
+            if (!deathDate) {
+                showToast('请选择死亡日期');
+                return;
+            }
+            
+            // 从列表中移除该对象
+            const objIndex = serviceObjects.findIndex(item => item.id === currentObjectId);
+            if (objIndex !== -1) {
+                serviceObjects.splice(objIndex, 1);
+                currentObjects = [...serviceObjects];
+                renderObjectList();
+            }
+            
+            hideDeathModal();
+            showToast('死亡通知已提交，系统将自动终止服务');
+        }
+        
+        // 显示转出流程弹窗
+        function showTransferModal() {
+            hideDetailModal();
+            document.getElementById('transferModal').classList.add('show');
+        }
+        
+        // 隐藏转出流程弹窗
+        function hideTransferModal() {
+            document.getElementById('transferModal').classList.remove('show');
+        }
+        
+        // 提交转出流程申请
+        function submitTransfer() {
+            const reason = document.getElementById('transferReason').value.trim();
+            const org = document.getElementById('transferOrg').value.trim();
+            const transferDate = document.getElementById('transferDate').value;
+            
+            if (!reason) {
+                showToast('请输入转出原因');
+                return;
+            }
+            
+            if (!org) {
+                showToast('请输入接收机构');
+                return;
+            }
+            
+            if (!transferDate) {
+                showToast('请选择转出日期');
+                return;
+            }
+            
+            // 从列表中移除该对象
+            const objIndex = serviceObjects.findIndex(item => item.id === currentObjectId);
+            if (objIndex !== -1) {
+                serviceObjects.splice(objIndex, 1);
+                currentObjects = [...serviceObjects];
+                renderObjectList();
+            }
+            
+            hideTransferModal();
+            showToast('转出流程申请已提交，等待服务主管审批');
+        }
+        
+        // 返回主页
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+        // 显示提示框
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
